@@ -43,6 +43,7 @@ tool or `@agent-<name>`:
 | `coder` | Production-grade feature implementation and refactoring. |
 | `debugger` | Defect triage, compiler-error tracing, test-regression and panic repair. |
 | `deepdive` | Root-cause investigation and attack-path / cognitive-pipeline analysis. |
+| `deep-research` | High-accuracy multi-source research with a 500-step budget, compaction-resilient evidence ledger, and adversarial hallucination checks. |
 
 `auditor` is read-only (no `Write`/`Edit`); the rest may edit. The prompt bodies
 are byte-identical to the OpenCode canonical bodies in `.opencode/agents/`.

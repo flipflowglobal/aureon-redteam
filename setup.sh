@@ -129,7 +129,7 @@ validate_json() {
 cmd_agy_validate() {
   require_agy_sources
   local agy_bin
-  agy_bin="$(find_agy)"
+  agy_bin="$(set -e; find_agy)"
   [[ -n "${agy_bin}" ]] || die "agy executable not found on PATH"
   info "validating" "${AGY_PLUGIN_SRC} with ${agy_bin}"
   "${agy_bin}" plugin validate "${AGY_PLUGIN_SRC}"
@@ -138,7 +138,7 @@ cmd_agy_validate() {
 cmd_agy_install() {
   require_agy_sources
   local agy_bin
-  agy_bin="$(find_agy)"
+  agy_bin="$(set -e; find_agy)"
   if [[ -n "${agy_bin}" ]]; then
     info "installing   aureon-redteam AGY plugin globally"
     "${agy_bin}" plugin install "${AGY_PLUGIN_SRC}"
@@ -150,7 +150,7 @@ cmd_agy_install() {
     info "syncing      ${AGY_PLUGIN_SRC} to ${AGY_PLUGIN_DEST}"
     mkdir -p "${AGY_CONFIG_DIR}/plugins"
     rm -rf "${AGY_PLUGIN_DEST}"
-    cp -r "${AGY_PLUGIN_SRC}" "${AGY_PLUGIN_DEST}"
+    cp -R "${AGY_PLUGIN_SRC}" "${AGY_PLUGIN_DEST}"
     info "installed    copied to ${AGY_PLUGIN_DEST}"
   fi
 }
@@ -161,7 +161,7 @@ cmd_agy_status() {
   printf 'AGY Plugin Src: %s\n' "${AGY_PLUGIN_SRC}"
   printf 'AGY Global Dst: %s\n\n' "${AGY_PLUGIN_DEST}"
   local agy_bin
-  agy_bin="$(find_agy)"
+  agy_bin="$(set -e; find_agy)"
   if [[ -z "${agy_bin}" ]]; then
     info "warning" "agy command not found"
     return
@@ -179,7 +179,7 @@ cmd_agy_status() {
 
 cmd_agy_uninstall() {
   local agy_bin
-  agy_bin="$(find_agy)"
+  agy_bin="$(set -e; find_agy)"
   if [[ -n "${agy_bin}" ]] && ! "${agy_bin}" plugin uninstall aureon-redteam 2>&1; then
     info "warning" "agy plugin uninstall exited non-zero; removing the copied plugin directly"
   fi
@@ -246,11 +246,11 @@ cmd_claude_install() {
       if [[ -d "${dest}" && "${force}" -eq 0 ]] && ! diff -r -q "${src}" "${dest}" >/dev/null 2>&1; then
         mkdir -p "${backup_dir}/skills"
         rm -rf "${backup_dir}/skills/${name}"
-        cp -r "${dest}" "${backup_dir}/skills/${name}"
+        cp -R "${dest}" "${backup_dir}/skills/${name}"
         info "backed up    ${backup_dir}/skills/${name}"
       fi
       rm -rf "${dest}"
-      cp -r "${src}" "${dest}"
+      cp -R "${src}" "${dest}"
       info "installed    skills/${name}"
     done
   fi
@@ -391,7 +391,7 @@ cmd_open() {
     cmd_install
     printf '\n'
   fi
-  bin="$(find_opencode)"
+  bin="$(set -e; find_opencode)"
   [[ -n "${bin}" ]] || die "opencode not found on PATH — install it first (https://opencode.ai), then re-run"
   if ! version="$("${bin}" --version 2>/dev/null)"; then
     version="version unavailable"
@@ -509,7 +509,7 @@ gate_run() {
 # gate_tool_run LABEL TOOL [ARG ...]: resolve TOOL, then run it as a gate.
 gate_tool_run() {
   local label="$1" bin
-  bin="$(gate_tool "$2")"
+  bin="$(set -e; gate_tool "$2")"
   if [[ -z "${bin}" ]]; then
     gate_missing "${label}" "$2"
     return 0
@@ -532,7 +532,7 @@ diff_base() {
 # format or lint differently under `select = ["ALL"]`.
 warn_unpinned_ruff() {
   local bin pinned actual
-  bin="$(gate_tool ruff)"
+  bin="$(set -e; gate_tool ruff)"
   pinned="$(sed -n 's/^ruff==//p' "${REPO_ROOT}/requirements-dev.in")"
   [[ -n "${bin}" && -n "${pinned}" ]] || return 0
   # An unreadable version skips the warning; the ruff gates still run and fail.
@@ -549,7 +549,7 @@ warn_unpinned_ruff() {
 # whose `version` output has no number) only have `detect`.
 gate_gitleaks() {
   local bin version
-  bin="$(gate_tool gitleaks)"
+  bin="$(set -e; gate_tool gitleaks)"
   if [[ -z "${bin}" ]]; then
     gate_missing "gitleaks: history" gitleaks
     gate_missing "gitleaks: working tree" gitleaks
@@ -582,13 +582,13 @@ cmd_scan() {
   # reformatting them (they are authorization records).
   local base scripts_list yaml_list py
   local -a scripts yaml_files
-  base="$(diff_base)"
+  base="$(set -e; diff_base)"
   scripts_list="$(git ls-files --cached --others --exclude-standard -- '*.sh' '.githooks/*')"
   mapfile -t scripts <<<"${scripts_list}"
   yaml_list="$(git ls-files --cached --others --exclude-standard -- \
     '*.yml' '*.yaml' ':!:engagements/*')"
   mapfile -t yaml_files <<<"${yaml_list}"
-  py="$(gate_python)"
+  py="$(set -e; gate_python)"
   warn_unpinned_ruff
 
   gate_run "zero-toy scanner" python3 "${SCAN_TOOL}"
@@ -642,7 +642,7 @@ cmd_toolchain() {
 
 cmd_audit_deps() {
   local bin
-  bin="$(gate_tool pip-audit)"
+  bin="$(set -e; gate_tool pip-audit)"
   [[ -n "${bin}" ]] || die "pip-audit is not installed (run ./setup.sh toolchain)"
   info "audit" "${TOOLCHAIN_LOCK##*/} against the PyPI vulnerability service"
   "${bin}" --strict --require-hashes --disable-pip -r "${TOOLCHAIN_LOCK}"

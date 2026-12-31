@@ -16,6 +16,7 @@ All deliverables generated with these agent configurations are strictly governed
 | **Coder** (`coder`) | Primary / Subagent | Production-grade feature implementation and refactoring (Rust 2024, Python strict typing, systems code) following the file-by-file iterative quality loop. |
 | **Debugger** (`debugger`) | Primary / Subagent | Defect triage, compiler-error tracing, test-regression repair, and runtime panic diagnosis with zero temporary stubs or hack bypasses. |
 | **Deep Dive** (`deepdive`) | Primary / Subagent | Root-cause investigation, cognitive reasoning pipelines, belief propagation across attack graphs, and neural language model perplexity diagnostics. |
+| **Deep Research** (`deep-research`) | Primary / Subagent | High-accuracy multi-source investigative research with full tool use, 500-step budget governance, compaction-resilient evidence ledger, adversarial hallucination checks, and pre-delivery verification. |
 
 ---
 
@@ -50,6 +51,7 @@ agy --agent coder
 agy --agent auditor
 agy --agent debugger
 agy --agent deepdive
+agy --agent deep-research
 ```
 
 ---

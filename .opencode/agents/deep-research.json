@@ -1,0 +1,9 @@
+{
+  "name": "deep-research",
+  "displayName": "Deep Research Agent",
+  "description": "Deep research agent — high-accuracy, multi-source investigative research with full tool use, 500-step budget governance, compaction-resilient evidence ledger, adversarial hallucination checks, and pre-delivery verification; every claim must be evidence-backed, with no fabricated sources, citations, or results.",
+  "mode": "primary",
+  "color": "#66B2FF",
+  "steps": 500,
+  "promptFile": "deep-research.md"
+}
