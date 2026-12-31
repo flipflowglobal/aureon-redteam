@@ -4,6 +4,7 @@
 .opencode/agents/*.local.json
 .opencode/sessions/
 .opencode/backups/
+.claude.json*.copy
 
 # Environment and secrets
 .env
