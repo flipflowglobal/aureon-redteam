@@ -101,6 +101,12 @@ require_opencode_sources() {
     [[ -e "${f}" ]] && any=1
   done
   [[ "${any}" -eq 1 ]] || die "opencode agent directory is empty: ${OPENCODE_SRC}"
+  # Required canonical agent definitions and config JSON: fail fast if the
+  # deep-research agent or any core suite definition is missing before install.
+  local required
+  for required in auditor.md aureon.json aureon.md deep-research.json deep-research.md redteam.json redteam.md; do
+    [[ -f "${OPENCODE_SRC}/${required}" ]] || die "required opencode source missing: ${OPENCODE_SRC}/${required}"
+  done
 }
 
 require_agy_sources() {
@@ -144,7 +150,7 @@ cmd_agy_install() {
     "${agy_bin}" plugin install "${AGY_PLUGIN_SRC}"
     printf '\nAGY plugin installed successfully!\n'
     printf 'List available agents: agy agents\n'
-    printf 'Launch with agent:     agy --agent aureon (or redteam, coder, debugger, auditor, deepdive)\n'
+    printf 'Launch with agent:     agy --agent aureon (or redteam, coder, debugger, auditor, deepdive, deep-research)\n'
   else
     # Fallback to direct directory sync if agy command unavailable
     info "syncing      ${AGY_PLUGIN_SRC} to ${AGY_PLUGIN_DEST}"

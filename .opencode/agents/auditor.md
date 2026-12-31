@@ -1,6 +1,6 @@
 ---
 description: Security audit and code review agent — policy enforcement verification, authorization-gate auditing, findings validation, integrity checking, and zero-toy-code compliance.
-mode: subagent
+mode: primary
 permissions:
   - action: edit
     resource: "*"
