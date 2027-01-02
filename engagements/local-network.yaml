@@ -45,7 +45,9 @@ approvals:
 targets: []
 
 # Devices on the local segment you are NOT entitled to test (add as needed).
-excluded_targets: []
+excluded_targets:
+  - type: cidr
+    value: "10.171.216.0/24"
 
 allowed_tests:
   - service_discovery
